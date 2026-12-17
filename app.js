@@ -2490,5 +2490,89 @@
     document.addEventListener("DOMContentLoaded", initApp);
   } else {
     initApp();
+  }// === ROUTING OUTPUT AUDIO (HEADSET PC/LAPTOP & PERANGKAT EKSTERNAL) ===
+async function scanAudioOutputs(selectElementId = 'audioOutSelect') {
+  const select = document.getElementById(selectElementId);
+  if (!select || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+    return;
   }
+
+  try {
+    // Minta izin audio agar label perangkat tampil lengkap di Chrome/Edge
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    console.warn('Izin audio belum diberikan:', err);
+  }
+
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const outputs = devices.filter((d) => d.kind === 'audiooutput');
+  const prevValue = select.value;
+
+  select.innerHTML = '';
+
+  // Opsi pintas otomatis ke Headset / Headphones PC/Laptop
+  const headsetOpt = document.createElement('option');
+  headsetOpt.value = 'headset-pc';
+  headsetOpt.textContent = 'Headset / Headphones (PC/Laptop - Default)';
+  select.appendChild(headsetOpt);
+
+  // Masukkan semua perangkat output yang terdeteksi
+  outputs.forEach((device, idx) => {
+    const opt = document.createElement('option');
+    opt.value = device.deviceId;
+    opt.textContent = device.label || `Audio Output ${idx + 1}`;
+    select.appendChild(opt);
+  });
+
+  if (prevValue && Array.from(select.options).some((o) => o.value === prevValue)) {
+    select.value = prevValue;
+  }
+}
+
+async function routeAudioToSelectedOutput(selectedValue, ctx = window.audioCtx) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const outputs = devices.filter((d) => d.kind === 'audiooutput');
+  let targetId = selectedValue;
+
+  if (selectedValue === 'headset-pc') {
+    const headset = outputs.find((d) =>
+      /headset|headphone|earphone|communications/i.test(d.label)
+    );
+    targetId = headset ? headset.deviceId : 'default';
+  }
+
+  const sinkId = targetId === 'default' ? '' : targetId;
+
+  // 1. Arahkan Web AudioContext langsung (Chrome / Edge terbaru)
+  if (ctx && typeof ctx.setSinkId === 'function') {
+    try {
+      await ctx.setSinkId(sinkId);
+      console.log('AudioContext output locked:', targetId || 'default');
+    } catch (err) {
+      console.error('Gagal mengatur AudioContext.setSinkId:', err);
+    }
+  }
+
+  // 2. Fallback untuk elemen <audio> jika dipakai untuk monitoring/output
+  const audioEl = document.getElementById('masterAudioOut');
+  if (audioEl && typeof audioEl.setSinkId === 'function') {
+    try {
+      await audioEl.setSinkId(sinkId);
+    } catch (err) {
+      console.error('Gagal mengatur HTMLMediaElement.setSinkId:', err);
+    }
+  }
+}
+
+// Hubungkan event listener saat dropdown berubah
+document.addEventListener('DOMContentLoaded', () => {
+  const outSelect = document.getElementById('audioOutSelect');
+  if (outSelect) {
+    outSelect.addEventListener('change', (e) => {
+      routeAudioToSelectedOutput(e.target.value);
+    });
+  }
+});
 })();
