@@ -1,0 +1,9 @@
+{
+  "appId": "com.bintoro.audio",
+  "appName": "BINTORO AUDIO",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
