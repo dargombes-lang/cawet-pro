@@ -60,6 +60,9 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build Debug APK
         run: |
           cd android
