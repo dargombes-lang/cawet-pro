@@ -1260,18 +1260,20 @@
               <button id="engineBtn" class="power-switch" style="padding: 4px 9px; font-size: 9.5px;"><span class="jewel"></span>POWER / DSP</button>
             </div>
           </div>
-          <select id="outputSelect" style="margin-bottom: 6px;">
-            <option value="headset-pc">Headset / Headphones (PC/Laptop - Default)</option>
-            <option value="default">Default System Out (Speaker / Jack)</option>
-            <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
-            <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
-            <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
-            <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
-            <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
-            <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
-            <option value="analog-out-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
-            <option value="analog-out-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
-          </select>
+<!-- OUTPUT ROUTING (AUDIO OUT) -->
+<select id="outputSelect" style="margin-bottom: 6px;">
+  <option value="default">Default System Out (Speaker / Jack)</option>
+  <option value="headset-pc">Headset / Headphones (PC/Laptop - Default)</option>
+  <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
+  <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
+  <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
+  <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
+  <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
+  <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
+  <option value="analog-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
+  <option value="analog-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
+  <option value="realtek-digital">Realtek Digital Output (Realtek(R) Audio)</option>
+</select>
           <div style="display: flex; gap: 6px; align-items: center;">
             <select id="outChannelMode" style="flex: 1;">
               <option value="stereo">Stereo Out (L + R)</option>
