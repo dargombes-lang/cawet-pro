@@ -106,6 +106,17 @@
   let logoLedMode = 0;
   const LOGO_LED_MODES = ["LED: SPECTRUM", "LED: PULSE", "LED: OFF"];
 
+  // RTA Display Style Mode
+  let rtaModeIndex = 0;
+  const RTA_MODES = ["curve", "led-bar", "solid-bar", "mirror", "dots"];
+  const RTA_LABELS = [
+    "RTA: CURVE",
+    "RTA: LED BAR",
+    "RTA: SOLID BAR",
+    "RTA: MIRROR",
+    "RTA: DOTS",
+  ];
+
   const createDefaultBands = () =>
     ISO_FREQS.map((freq) => ({
       freq,
@@ -150,7 +161,6 @@
     }
   }
 
-  // 0.0 dB tepat di arah jarum jam 12 (0 deg); -60 dB = -135 deg; +18 dB = +135 deg
   function updateFinalMasterKnobAngle() {
     const cap = el("finalMasterCap");
     if (!cap) return;
@@ -831,7 +841,6 @@
     bindRotaryKnob("masterGainKnob", () => masterGainDb, setMasterGain, -18, 18, 0.5, 0);
     makeValueEditable("masterGainVal", () => masterGainDb, setMasterGain);
 
-    // FINAL MASTER OUT (JALUR PALING BELAKANG UNTUK SEMUA SINYAL)
     const setFinalMaster = (v) => {
       finalMasterDb = clamp(
         Number(v.toFixed(1)),
@@ -892,7 +901,6 @@
     bindRotaryKnob("fineKnob", () => fineTrimPct, setFineTrim, -10, 10, 0.2, 0);
     makeValueEditable("fineVal", () => fineTrimPct, setFineTrim);
 
-    // --- SUBWOOFER & BASS BOOSTER KNOBS ---
     const setSubFreq = (v) => {
       subFreq = clamp(Math.round(v), 35, 110);
       syncSubAndMasterPeqUI();
@@ -929,7 +937,6 @@
     bindRotaryKnob("subPunchKnob", () => subPunchDb, setSubPunch, -12, 12, 0.5, 2.0);
     makeValueEditable("subPunchVal", () => subPunchDb, setSubPunch);
 
-    // --- MASTER PARAMETRIC EQ (PRAMETRIX 4-BAND) KNOBS ---
     const mpeqRanges = [
       { minF: 25, maxF: 250, defF: 75, defG: 1.5, defQ: 0.8 },
       { minF: 120, maxF: 1200, defF: 260, defG: -1.0, defQ: 1.4 },
@@ -985,7 +992,6 @@
     syncFinalMasterLabel();
   }
 
-  // Audio Engine Initialization & Ultra-Low Latency DSP Chain
   async function ensureAudioEngine() {
     if (!audioCtx) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1033,7 +1039,6 @@
       return f;
     });
 
-    // Subwoofer Bass Booster Nodes
     subLowShelfNode = audioCtx.createBiquadFilter();
     subLowShelfNode.type = "lowshelf";
     subLowShelfNode.frequency.value = subFreq;
@@ -1052,7 +1057,6 @@
     subSumNode = audioCtx.createGain();
     subSumNode.gain.value = 1;
 
-    // Master Parametric EQ (Prametrix 4-Band) Nodes
     masterPeqNodes = masterPeqBands.map((b) => {
       const f = audioCtx.createBiquadFilter();
       f.type = b.type;
@@ -1078,7 +1082,6 @@
     phaseNode = audioCtx.createGain();
     masterGainNode = audioCtx.createGain();
 
-    // FINAL MASTER OUT NODE (SUMMING JALUR BELAKANG UNTUK SEMUA SINYAL)
     finalMasterGainNode = audioCtx.createGain();
     const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
     finalMasterGainNode.gain.value =
@@ -1129,7 +1132,6 @@
     limiterNode.connect(phaseNode);
     phaseNode.connect(masterGainNode);
 
-    // Music bus masuk ke Final Master Out (jalur paling belakang)
     masterGainNode.connect(finalMasterGainNode);
 
     finalMasterGainNode.connect(rtaAnalyser);
@@ -1539,34 +1541,90 @@
       });
 
       if (rtaEnabled) {
-        const points = ISO_FREQS.map((freq, idx) => {
-          const x = freqToX(freq);
-          const norm = clamp((bandEnergies[idx] + 86) / 76, 0, 1);
-          const y = h - 10 - norm * (h - 22);
-          return { x, y };
-        });
+        const mode = RTA_MODES[rtaModeIndex];
+        const barSlot = w / 32;
+        const barWidth = barSlot * 0.68;
+        const gapOffset = (barSlot - barWidth) / 2;
 
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-        grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
-        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+        if (mode === "curve") {
+          const points = ISO_FREQS.map((freq, idx) => {
+            const x = freqToX(freq);
+            const norm = clamp((bandEnergies[idx] + 86) / 76, 0, 1);
+            const y = h - 10 - norm * (h - 22);
+            return { x, y };
+          });
 
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, h);
-        points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
-        ctx.lineTo(points[points.length - 1].x, h);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
+          grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
+          grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
 
-        ctx.beginPath();
-        points.forEach((pt, idx) => {
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, h);
+          points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+          ctx.lineTo(points[points.length - 1].x, h);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.beginPath();
+          points.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        } else if (mode === "led-bar") {
+          const maxSegs = 18;
+          const segH = (h - 14) / maxSegs;
+          for (let i = 0; i < 32; i++) {
+            const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
+            const litSegs = Math.round(norm * maxSegs);
+            const x = i * barSlot + gapOffset;
+            for (let s = 0; s < litSegs; s++) {
+              const ratio = s / maxSegs;
+              if (ratio > 0.8) ctx.fillStyle = "#ff2438";
+              else if (ratio > 0.6) ctx.fillStyle = "#ffd000";
+              else ctx.fillStyle = "#18e65a";
+              const y = h - 6 - (s + 1) * segH;
+              ctx.fillRect(x, y + 1, barWidth, segH - 2.5);
+            }
+          }
+        } else if (mode === "solid-bar") {
+          const grad = ctx.createLinearGradient(0, h, 0, 0);
+          grad.addColorStop(0, "#18e65a");
+          grad.addColorStop(0.6, "#1ce8ff");
+          grad.addColorStop(1, "#ff9d00");
+          ctx.fillStyle = grad;
+          for (let i = 0; i < 32; i++) {
+            const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
+            const barH = norm * (h - 18);
+            ctx.fillRect(i * barSlot + gapOffset, h - 6 - barH, barWidth, barH);
+          }
+        } else if (mode === "mirror") {
+          const midY = h / 2;
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#ff9d00");
+          grad.addColorStop(0.5, "#1ce8ff");
+          grad.addColorStop(1, "#ff9d00");
+          ctx.fillStyle = grad;
+          for (let i = 0; i < 32; i++) {
+            const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
+            const halfH = norm * (midY - 8);
+            ctx.fillRect(i * barSlot + gapOffset, midY - halfH, barWidth, halfH * 2);
+          }
+        } else if (mode === "dots") {
+          for (let i = 0; i < 32; i++) {
+            const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
+            const x = i * barSlot + barSlot / 2;
+            const y = h - 10 - norm * (h - 22);
+            ctx.fillStyle = norm > 0.78 ? "#ff2438" : "#1ce8ff";
+            ctx.beginPath();
+            ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
 
         if (peakHoldEnabled) {
           ctx.beginPath();
@@ -1787,59 +1845,20 @@
     applyAllFiltersToDSP();
   }
 
-  // Dual Mono Mic Preamp (Ultra-Low Latency) + Fader & Potensio EQ -> Final Master Out
   const micState = {
     1: {
-      active: false,
-      pad: false,
-      phantom: false,
-      peqEnabled: true,
-      gainDb: 0,
-      hpfFreq: 80,
-      lowGain: 0,
-      lowFreq: 120,
-      lowQ: 1.2,
-      midGain: 0,
-      midFreq: 1200,
-      midQ: 1.8,
-      highGain: 0,
-      highFreq: 6500,
-      highQ: 1.0,
-      stream: null,
-      source: null,
-      splitter: null,
-      preampGain: null,
-      hpfNode: null,
-      lowNode: null,
-      midNode: null,
-      highNode: null,
-      monoMerger: null,
+      active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0,
+      hpfFreq: 80, lowGain: 0, lowFreq: 120, lowQ: 1.2, midGain: 0, midFreq: 1200,
+      midQ: 1.8, highGain: 0, highFreq: 6500, highQ: 1.0, stream: null, source: null,
+      splitter: null, preampGain: null, hpfNode: null, lowNode: null, midNode: null,
+      highNode: null, monoMerger: null,
     },
     2: {
-      active: false,
-      pad: false,
-      phantom: false,
-      peqEnabled: true,
-      gainDb: 0,
-      hpfFreq: 80,
-      lowGain: 0,
-      lowFreq: 120,
-      lowQ: 1.2,
-      midGain: 0,
-      midFreq: 1200,
-      midQ: 1.8,
-      highGain: 0,
-      highFreq: 6500,
-      highQ: 1.0,
-      stream: null,
-      source: null,
-      splitter: null,
-      preampGain: null,
-      hpfNode: null,
-      lowNode: null,
-      midNode: null,
-      highNode: null,
-      monoMerger: null,
+      active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0,
+      hpfFreq: 80, lowGain: 0, lowFreq: 120, lowQ: 1.2, midGain: 0, midFreq: 1200,
+      midQ: 1.8, highGain: 0, highFreq: 6500, highQ: 1.0, stream: null, source: null,
+      splitter: null, preampGain: null, hpfNode: null, lowNode: null, midNode: null,
+      highNode: null, monoMerger: null,
     },
   };
 
@@ -1867,15 +1886,12 @@
     const active = st.peqEnabled;
 
     st.hpfNode.frequency.setTargetAtTime(active ? st.hpfFreq : 10, now, 0.005);
-
     st.lowNode.frequency.setTargetAtTime(st.lowFreq, now, 0.005);
     st.lowNode.Q.setTargetAtTime(st.lowQ, now, 0.005);
     st.lowNode.gain.setTargetAtTime(active ? st.lowGain : 0, now, 0.005);
-
     st.midNode.frequency.setTargetAtTime(st.midFreq, now, 0.005);
     st.midNode.Q.setTargetAtTime(st.midQ, now, 0.005);
     st.midNode.gain.setTargetAtTime(active ? st.midGain : 0, now, 0.005);
-
     st.highNode.frequency.setTargetAtTime(st.highFreq, now, 0.005);
     st.highNode.Q.setTargetAtTime(st.highQ, now, 0.005);
     st.highNode.gain.setTargetAtTime(active ? st.highGain : 0, now, 0.005);
@@ -2028,7 +2044,6 @@
       st.highNode.connect(st.monoMerger, 0, 0);
       st.highNode.connect(st.monoMerger, 0, 1);
 
-      // Mic Preamp masuk ke Final Master Out (jalur paling belakang bersama semua sinyal)
       st.monoMerger.connect(finalMasterGainNode);
       updateFinalMasterDsp();
 
@@ -2222,6 +2237,15 @@
     };
   }
 
+  if (el("rtaModeBtn")) {
+    el("rtaModeBtn").onclick = (e) => {
+      e.stopPropagation();
+      rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length;
+      e.currentTarget.textContent = RTA_LABELS[rtaModeIndex];
+      drawEqAndRta();
+    };
+  }
+
   if (el("engineBtn")) {
     el("engineBtn").onclick = async () => {
       await ensureAudioEngine();
@@ -2270,7 +2294,6 @@
   if (el("outputSelect")) el("outputSelect").onchange = async () => await updateOutputRouting();
   if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
 
-  // Final Master Out Mute Binding
   if (el("finalMasterMuteBtn")) {
     el("finalMasterMuteBtn").onclick = (e) => {
       finalMasterMuted = !finalMasterMuted;
@@ -2283,7 +2306,6 @@
     };
   }
 
-  // Subwoofer & Master Parametric EQ (Prametrix) Button Bindings
   if (el("subBoostBypassBtn")) {
     el("subBoostBypassBtn").onclick = (e) => {
       subBoostOn = !subBoostOn;
@@ -2490,89 +2512,5 @@
     document.addEventListener("DOMContentLoaded", initApp);
   } else {
     initApp();
-  }// === ROUTING OUTPUT AUDIO (HEADSET PC/LAPTOP & PERANGKAT EKSTERNAL) ===
-async function scanAudioOutputs(selectElementId = 'audioOutSelect') {
-  const select = document.getElementById(selectElementId);
-  if (!select || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-    return;
   }
-
-  try {
-    // Minta izin audio agar label perangkat tampil lengkap di Chrome/Edge
-    await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch (err) {
-    console.warn('Izin audio belum diberikan:', err);
-  }
-
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  const outputs = devices.filter((d) => d.kind === 'audiooutput');
-  const prevValue = select.value;
-
-  select.innerHTML = '';
-
-  // Opsi pintas otomatis ke Headset / Headphones PC/Laptop
-  const headsetOpt = document.createElement('option');
-  headsetOpt.value = 'headset-pc';
-  headsetOpt.textContent = 'Headset / Headphones (PC/Laptop - Default)';
-  select.appendChild(headsetOpt);
-
-  // Masukkan semua perangkat output yang terdeteksi
-  outputs.forEach((device, idx) => {
-    const opt = document.createElement('option');
-    opt.value = device.deviceId;
-    opt.textContent = device.label || `Audio Output ${idx + 1}`;
-    select.appendChild(opt);
-  });
-
-  if (prevValue && Array.from(select.options).some((o) => o.value === prevValue)) {
-    select.value = prevValue;
-  }
-}
-
-async function routeAudioToSelectedOutput(selectedValue, ctx = window.audioCtx) {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  const outputs = devices.filter((d) => d.kind === 'audiooutput');
-  let targetId = selectedValue;
-
-  if (selectedValue === 'headset-pc') {
-    const headset = outputs.find((d) =>
-      /headset|headphone|earphone|communications/i.test(d.label)
-    );
-    targetId = headset ? headset.deviceId : 'default';
-  }
-
-  const sinkId = targetId === 'default' ? '' : targetId;
-
-  // 1. Arahkan Web AudioContext langsung (Chrome / Edge terbaru)
-  if (ctx && typeof ctx.setSinkId === 'function') {
-    try {
-      await ctx.setSinkId(sinkId);
-      console.log('AudioContext output locked:', targetId || 'default');
-    } catch (err) {
-      console.error('Gagal mengatur AudioContext.setSinkId:', err);
-    }
-  }
-
-  // 2. Fallback untuk elemen <audio> jika dipakai untuk monitoring/output
-  const audioEl = document.getElementById('masterAudioOut');
-  if (audioEl && typeof audioEl.setSinkId === 'function') {
-    try {
-      await audioEl.setSinkId(sinkId);
-    } catch (err) {
-      console.error('Gagal mengatur HTMLMediaElement.setSinkId:', err);
-    }
-  }
-}
-
-// Hubungkan event listener saat dropdown berubah
-document.addEventListener('DOMContentLoaded', () => {
-  const outSelect = document.getElementById('audioOutSelect');
-  if (outSelect) {
-    outSelect.addEventListener('change', (e) => {
-      routeAudioToSelectedOutput(e.target.value);
-    });
-  }
-});
 })();
