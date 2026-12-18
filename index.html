@@ -1056,7 +1056,6 @@
       color: var(--behringer-amber);
     }
 
-    /* DIUBAH MENJADI 2 KOLOM KARENA PROCESSOR SWITCHES PINDAH KE ATAS */
     .bottom-rack-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1146,7 +1145,7 @@
 </head>
 <body>
 
-  <!-- UPPER 19-INCH RACK: KIRI (INPUT + 48kHz & TRIM + MASTER OUT/MUTE) | TENGAH (LOGO NAIK KE ATAS) | KANAN (OUTPUT + POWER/DSP & PRESET) -->
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT + 48kHz & TRIM + MASTER OUT/MUTE) | TENGAH (LOGO) | KANAN (OUTPUT + POWER/DSP & PRESET) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1154,7 +1153,7 @@
     <div class="screw br"></div>
 
     <div class="hero-deck-grid">
-      <!-- KOLOM KIRI: INPUT ROUTING + 48.0 kHz + INPUT/MUSIC BUS TRIM + MASTER OUT & MUTE -->
+      <!-- KOLOM KIRI -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
@@ -1207,7 +1206,7 @@
             <div class="trim-divider"></div>
 
             <div class="knob-unit" style="min-width: 58px;">
-              <div class="knob-dial" id="finalMasterKnob" title="Final Master Out (-24 dB s/d +18 dB, 0 dB di jam 12)">
+              <div class="knob-dial" id="finalMasterKnob" title="Final Master Out (-60 dB s/d +18 dB, 0 dB di jam 12)">
                 <div class="knob-cap" id="finalMasterCap"></div>
               </div>
               <div class="knob-title" style="color:var(--behringer-amber);">MASTER OUT</div>
@@ -1218,7 +1217,7 @@
         </div>
       </div>
 
-      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO -->
+      <!-- KOLOM TENGAH -->
       <div class="bintoro-hero-center" id="logoLedFrame">
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
         <div class="logo-led-aura"></div>
@@ -1229,7 +1228,7 @@
         <button type="button" class="logo-led-mode-btn" id="logoLedModeBtn" title="Ganti variasi efek LED Logo">LED: SPECTRUM</button>
       </div>
 
-      <!-- KOLOM KANAN: OUTPUT ROUTING + POWER / DSP & PRESET MEMORY BANK -->
+      <!-- KOLOM KANAN -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
@@ -1239,7 +1238,6 @@
               <button id="engineBtn" class="power-switch" style="padding: 4px 9px; font-size: 9.5px;"><span class="jewel"></span>POWER / DSP</button>
             </div>
           </div>
-          <!-- OUTPUT ROUTING (AUDIO OUT) -->
           <select id="outputSelect" style="margin-bottom: 6px;">
             <option value="default">Default System Out (Speaker / Jack)</option>
             <option value="headset-pc">Headset / Headphones (PC/Laptop - Default)</option>
@@ -1265,7 +1263,6 @@
           </div>
         </div>
 
-        <!-- PRESET MEMORY BANK -->
         <div class="panel-bay">
           <div class="bay-label"><span>Preset Memory Bank</span></div>
           <select id="presetSelect" style="margin-bottom: 6px;">
@@ -1307,7 +1304,6 @@
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
-    <!-- PROCESSOR SWITCHES DIPINDAH KE POSISI TULISAN 32-BAND -->
     <div class="rack-topbar-flex">
       <div class="panel-bay" style="padding: 6px 10px;">
         <div class="bay-label" style="margin-bottom: 5px;"><span>Processor Switches</span></div>
@@ -1328,21 +1324,18 @@
 
     <!-- VFD GLASS RTA & RESPONSE CURVE -->
     <div class="vfd-bezel">
-      <canvas id="eqCanvas" width="1080" height="175"></canvas>
-    </div>
-<!-- VFD GLASS RTA & RESPONSE CURVE -->
-    <div class="vfd-bezel">
       <button type="button" id="rtaModeBtn" class="logo-led-mode-btn" style="top: 8px; right: 10px;" title="Ganti gaya tampilan RTA">
         RTA: CURVE
       </button>
       <canvas id="eqCanvas" width="1080" height="175"></canvas>
     </div>
+
     <!-- 32-BAND PHYSICAL FADER RACK -->
     <div class="fader-bank-outer">
       <div class="eq-32-grid" id="eq32Grid"></div>
     </div>
 
-    <!-- ANALOG CROSSOVER FILTERS & PARAMETRIC FINE-TUNE (2 KOLOM) -->
+    <!-- ANALOG CROSSOVER FILTERS & PARAMETRIC FINE-TUNE -->
     <div class="bottom-rack-controls">
       <div class="panel-bay">
         <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
@@ -1389,7 +1382,7 @@
     </div>
   </div>
 
-  <!-- RACK TAMBAHAN: SUBWOOFER BASS BOOSTER & MASTER PARAMETRIC EQ (PRAMETRIX) + NOISE GATE & DYNAMIC COMPRESSOR -->
+  <!-- RACK TAMBAHAN: SUBWOOFER BASS BOOSTER & MASTER PARAMETRIC EQ + GATE & COMP -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1410,7 +1403,6 @@
     </div>
 
     <div class="grid-sub-peq">
-      <!-- KOLOM KIRI: SUBWOOFER & BASS BOOSTER -->
       <div class="panel-bay">
         <div class="bay-label">
           <span>Subwoofer &amp; Bass Booster</span>
@@ -1440,7 +1432,6 @@
         </div>
       </div>
 
-      <!-- KOLOM KANAN: MASTER PARAMETRIC EQ (PRAMETRIX 4-BAND) -->
       <div class="panel-bay">
         <div class="bay-label">
           <span>Master Parametric EQ (Prametrix — Pre-Master Out)</span>
@@ -1522,7 +1513,6 @@
       </div>
     </div>
 
-    <!-- NOISE GATE & DYNAMIC COMPRESSOR -->
     <div class="grid-dyn">
       <div class="panel-bay">
         <div class="bay-label">
@@ -1534,23 +1524,17 @@
         </div>
         <div class="knob-row">
           <div class="knob-unit">
-            <div class="knob-dial" id="gateThreshKnob">
-              <div class="knob-cap" id="gateThreshCap"></div>
-            </div>
+            <div class="knob-dial" id="gateThreshKnob"><div class="knob-cap" id="gateThreshCap"></div></div>
             <div class="knob-title">THRESHOLD</div>
             <div class="knob-val editable-val" id="gateThreshVal" title="Klik untuk edit angka">-50 dB</div>
           </div>
           <div class="knob-unit">
-            <div class="knob-dial" id="gateAttackKnob">
-              <div class="knob-cap" id="gateAttackCap"></div>
-            </div>
+            <div class="knob-dial" id="gateAttackKnob"><div class="knob-cap" id="gateAttackCap"></div></div>
             <div class="knob-title">ATTACK</div>
             <div class="knob-val editable-val" id="gateAttackVal" title="Klik untuk edit angka">5 ms</div>
           </div>
           <div class="knob-unit">
-            <div class="knob-dial" id="gateReleaseKnob">
-              <div class="knob-cap" id="gateReleaseCap"></div>
-            </div>
+            <div class="knob-dial" id="gateReleaseKnob"><div class="knob-cap" id="gateReleaseCap"></div></div>
             <div class="knob-title">RELEASE</div>
             <div class="knob-val editable-val" id="gateReleaseVal" title="Klik untuk edit angka">120 ms</div>
           </div>
@@ -1567,30 +1551,22 @@
         </div>
         <div class="knob-row">
           <div class="knob-unit">
-            <div class="knob-dial" id="compThreshKnob">
-              <div class="knob-cap" id="compThreshCap"></div>
-            </div>
+            <div class="knob-dial" id="compThreshKnob"><div class="knob-cap" id="compThreshCap"></div></div>
             <div class="knob-title">THRESHOLD</div>
             <div class="knob-val editable-val" id="compThreshVal" title="Klik untuk edit angka">-18 dB</div>
           </div>
           <div class="knob-unit">
-            <div class="knob-dial" id="compRatioKnob">
-              <div class="knob-cap" id="compRatioCap"></div>
-            </div>
+            <div class="knob-dial" id="compRatioKnob"><div class="knob-cap" id="compRatioCap"></div></div>
             <div class="knob-title">RATIO</div>
             <div class="knob-val editable-val" id="compRatioVal" title="Klik untuk edit angka">4.0 : 1</div>
           </div>
           <div class="knob-unit">
-            <div class="knob-dial" id="compAttackKnob">
-              <div class="knob-cap" id="compAttackCap"></div>
-            </div>
+            <div class="knob-dial" id="compAttackKnob"><div class="knob-cap" id="compAttackCap"></div></div>
             <div class="knob-title">ATTACK</div>
             <div class="knob-val editable-val" id="compAttackVal" title="Klik untuk edit angka">10 ms</div>
           </div>
           <div class="knob-unit">
-            <div class="knob-dial" id="compMakeupKnob">
-              <div class="knob-cap" id="compMakeupCap"></div>
-            </div>
+            <div class="knob-dial" id="compMakeupKnob"><div class="knob-cap" id="compMakeupCap"></div></div>
             <div class="knob-title">MAKEUP</div>
             <div class="knob-val editable-val" id="compMakeupVal" title="Klik untuk edit angka">0.0 dB</div>
           </div>
@@ -1650,10 +1626,8 @@
           <div class="mic-peq-grid">
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
-                <div class="pot-cap" id="mic1HpfCap"></div>
-              </div>
-              <span class="peq-readout editable-val" id="mic1HpfVal" title="Klik untuk edit angka">80 Hz</span>
+              <div class="pot-dial" id="mic1HpfKnob"><div class="pot-cap" id="mic1HpfCap"></div></div>
+              <span class="peq-readout editable-val" id="mic1HpfVal">80 Hz</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <span class="pot-sub-lbl">FILTER</span>
@@ -1665,19 +1639,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic1LowGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic1LowGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic1LowGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1LowFreqKnob"><div class="pot-cap-sm" id="mic1LowFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic1LowFreqVal" title="Klik untuk edit angka">120Hz</span>
+                  <span class="pot-sub-val editable-val" id="mic1LowFreqVal">120Hz</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1LowQKnob"><div class="pot-cap-sm" id="mic1LowQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic1LowQVal" title="Klik untuk edit angka">1.2</span>
+                  <span class="pot-sub-val editable-val" id="mic1LowQVal">1.2</span>
                 </div>
               </div>
             </div>
@@ -1685,19 +1659,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic1MidGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic1MidGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic1MidGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1MidFreqKnob"><div class="pot-cap-sm" id="mic1MidFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic1MidFreqVal" title="Klik untuk edit angka">1.2k</span>
+                  <span class="pot-sub-val editable-val" id="mic1MidFreqVal">1.2k</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1MidQKnob"><div class="pot-cap-sm" id="mic1MidQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic1MidQVal" title="Klik untuk edit angka">1.8</span>
+                  <span class="pot-sub-val editable-val" id="mic1MidQVal">1.8</span>
                 </div>
               </div>
             </div>
@@ -1705,19 +1679,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic1HighGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic1HighGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic1HighGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1HighFreqKnob"><div class="pot-cap-sm" id="mic1HighFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic1HighFreqVal" title="Klik untuk edit angka">6.5k</span>
+                  <span class="pot-sub-val editable-val" id="mic1HighFreqVal">6.5k</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic1HighQKnob"><div class="pot-cap-sm" id="mic1HighQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic1HighQVal" title="Klik untuk edit angka">1.0</span>
+                  <span class="pot-sub-val editable-val" id="mic1HighQVal">1.0</span>
                 </div>
               </div>
             </div>
@@ -1768,10 +1742,8 @@
           <div class="mic-peq-grid">
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
-                <div class="pot-cap" id="mic2HpfCap"></div>
-              </div>
-              <span class="peq-readout editable-val" id="mic2HpfVal" title="Klik untuk edit angka">80 Hz</span>
+              <div class="pot-dial" id="mic2HpfKnob"><div class="pot-cap" id="mic2HpfCap"></div></div>
+              <span class="peq-readout editable-val" id="mic2HpfVal">80 Hz</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <span class="pot-sub-lbl">FILTER</span>
@@ -1783,19 +1755,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic2LowGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic2LowGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic2LowGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2LowFreqKnob"><div class="pot-cap-sm" id="mic2LowFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic2LowFreqVal" title="Klik untuk edit angka">120Hz</span>
+                  <span class="pot-sub-val editable-val" id="mic2LowFreqVal">120Hz</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2LowQKnob"><div class="pot-cap-sm" id="mic2LowQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic2LowQVal" title="Klik untuk edit angka">1.2</span>
+                  <span class="pot-sub-val editable-val" id="mic2LowQVal">1.2</span>
                 </div>
               </div>
             </div>
@@ -1803,19 +1775,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic2MidGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic2MidGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic2MidGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2MidFreqKnob"><div class="pot-cap-sm" id="mic2MidFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic2MidFreqVal" title="Klik untuk edit angka">1.2k</span>
+                  <span class="pot-sub-val editable-val" id="mic2MidFreqVal">1.2k</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2MidQKnob"><div class="pot-cap-sm" id="mic2MidQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic2MidQVal" title="Klik untuk edit angka">1.8</span>
+                  <span class="pot-sub-val editable-val" id="mic2MidQVal">1.8</span>
                 </div>
               </div>
             </div>
@@ -1823,19 +1795,19 @@
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
               <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
+                <input type="range" class="mic-eq-fader" id="mic2HighGainFader" min="-15" max="15" step="0.5" value="0" />
               </div>
-              <span class="peq-readout editable-val" id="mic2HighGainVal" title="Klik untuk edit angka">0.0 dB</span>
+              <span class="peq-readout editable-val" id="mic2HighGainVal">0.0 dB</span>
               <div class="pot-mini-row">
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2HighFreqKnob"><div class="pot-cap-sm" id="mic2HighFreqCap"></div></div>
                   <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val editable-val" id="mic2HighFreqVal" title="Klik untuk edit angka">6.5k</span>
+                  <span class="pot-sub-val editable-val" id="mic2HighFreqVal">6.5k</span>
                 </div>
                 <div class="pot-mini-unit">
                   <div class="pot-dial-sm" id="mic2HighQKnob"><div class="pot-cap-sm" id="mic2HighQCap"></div></div>
                   <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val editable-val" id="mic2HighQVal" title="Klik untuk edit angka">1.0</span>
+                  <span class="pot-sub-val editable-val" id="mic2HighQVal">1.0</span>
                 </div>
               </div>
             </div>
