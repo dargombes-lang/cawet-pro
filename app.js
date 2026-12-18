@@ -1641,6 +1641,7 @@
         }
       }
     }
+  }
 
   function syncAllUI() {
     bands.forEach((_, idx) => syncSingleFaderUI(idx));
