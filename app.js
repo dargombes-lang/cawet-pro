@@ -35,9 +35,11 @@
   let testOsc = null;
   let testGain = null;
   let testRunning = false;
+  let isRefreshingDevices = false;
 
   // DSP Nodes
   let preGainNode = null;
+  let micSumNode = null;
   let gateGainNode = null;
   let hpfNode = null;
   let lpfNode = null;
@@ -252,7 +254,7 @@
   }
 
   function getAllSavedPresets() {
-    let merged = {};
+    const merged = {};
     try {
       const currentRaw = localStorage.getItem(STORAGE_KEY);
       if (currentRaw) {
@@ -632,7 +634,7 @@
     if (el("qVal") && !el("qVal").querySelector("input.inline-val-editor")) {
       el("qVal").textContent = band.q.toFixed(2);
     }
-    updateKnobAngle("qCap", band.q, 0.7, 12.0);
+    updateKnobAngle("qCap", band.q, BAND_Q_MIN, BAND_Q_MAX);
   }
 
   function updateKnobAngle(capId, val, min, max) {
@@ -885,7 +887,7 @@
     const setSelectedQ = (v) => {
       setBandBandwidthQ(selectedBand, v);
     };
-    bindRotaryKnob("qKnob", () => bands[selectedBand].q, setSelectedQ, 0.7, 12.0, 0.05, BAND_Q_DEFAULT);
+    bindRotaryKnob("qKnob", () => bands[selectedBand].q, setSelectedQ, BAND_Q_MIN, BAND_Q_MAX, 0.05, BAND_Q_DEFAULT);
     makeValueEditable("qVal", () => bands[selectedBand].q, setSelectedQ);
 
     const setFineTrim = (v) => {
@@ -982,7 +984,7 @@
     updateFinalMasterKnobAngle();
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
-    updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
+    updateKnobAngle("qCap", bands[selectedBand].q, BAND_Q_MIN, BAND_Q_MAX);
     updateKnobAngle("fineCap", fineTrimPct, -10, 10);
     syncSubAndMasterPeqUI();
     syncFinalMasterLabel();
@@ -1016,6 +1018,7 @@
 
   function buildDspGraph() {
     preGainNode = audioCtx.createGain();
+    micSumNode = audioCtx.createGain();
     gateGainNode = audioCtx.createGain();
 
     hpfNode = audioCtx.createBiquadFilter();
@@ -1098,8 +1101,12 @@
     rtaAnalyser.minDecibels = -95;
     rtaAnalyser.maxDecibels = -5;
 
+    // Gabungkan input utama & bus mic ke meter input + DSP
     preGainNode.connect(inAnalyser);
+    micSumNode.connect(inAnalyser);
     preGainNode.connect(gateGainNode);
+    micSumNode.connect(gateGainNode);
+
     gateGainNode.connect(hpfNode);
     hpfNode.connect(lpfNode);
 
@@ -1244,8 +1251,9 @@
     }
   }
 
-  async function refreshAudioDevices() {
-    if (!navigator.mediaDevices?.enumerateDevices) return;
+  async function refreshAudioDevices(syncOutput = false) {
+    if (!navigator.mediaDevices?.enumerateDevices || isRefreshingDevices) return;
+    isRefreshingDevices = true;
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const inSel = el("inputSelect");
@@ -1294,12 +1302,16 @@
         if (prevOut && [...outSel.options].some((o) => o.value === prevOut)) {
           outSel.value = prevOut;
         }
-        updateOutputRouting();
+        if (syncOutput) {
+          await updateOutputRouting();
+        }
       }
     } catch (err) {
       if (el("routingStatus")) {
         el("routingStatus").textContent = `ERR SCAN I/O: ${err.message}`;
       }
+    } finally {
+      isRefreshingDevices = false;
     }
   }
 
@@ -1314,6 +1326,11 @@
     if (val.startsWith("virtual:")) {
       const pairName = val.replace("virtual:", "");
       statusEl.textContent = `AKTIFKAN ${pairName} (Studio 4 PRO OTG) DI WINDOWS SOUND (mmsys.cpl) AGAR MANDIRI`;
+      return;
+    }
+
+    if (!audioCtx || !channelMerger) {
+      statusEl.textContent = `READY — ${label} (Klik Engine untuk aktifkan DSP)`;
       return;
     }
 
@@ -1333,7 +1350,9 @@
           channelMerger.disconnect(audioCtx.destination);
         } catch (_) {}
         outputAudioEl.muted = false;
-        await outputAudioEl.setSinkId(val);
+        if (outputAudioEl.sinkId !== val) {
+          await outputAudioEl.setSinkId(val);
+        }
         await outputAudioEl.play().catch(() => {});
         statusEl.textContent = `EXT OUT LOCKED — ${label}`;
       } catch (err) {
@@ -1355,7 +1374,9 @@
       currentStream = null;
     }
     if (sourceNode) {
-      sourceNode.disconnect();
+      try {
+        sourceNode.disconnect();
+      } catch (_) {}
       sourceNode = null;
     }
 
@@ -1393,7 +1414,7 @@
       sourceNode = audioCtx.createMediaStreamSource(currentStream);
       sourceNode.connect(preGainNode);
 
-      await refreshAudioDevices();
+      await refreshAudioDevices(false);
       await populateMicDevices();
       await updateOutputRouting();
     } catch (err) {
@@ -1468,6 +1489,42 @@
     drawEqAndRta();
     updateLogoRhythmLeds(lastOutDb);
     requestAnimationFrame(processMeterAndGate);
+  }
+
+  function computeEqCurveDbAtFreq(freq) {
+    if (eqBypassed) return 0;
+    let totalDb = 0;
+    const fineFactor = 1 + fineTrimPct / 100;
+
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
+      if (b.muted || Math.abs(b.gain) < 0.01) continue;
+      const fc = clamp(b.freq * fineFactor, 12, 22000);
+      const oct = Math.log2(freq / fc);
+      const q = clamp(b.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
+      totalDb += b.gain / (1 + Math.pow(oct * q * 1.4, 2));
+    }
+
+    if (subBoostOn && freq <= subLpfFreq * 1.4) {
+      const subWeight = 1 / (1 + Math.pow(freq / Math.max(20, subFreq * 1.25), 4));
+      totalDb += subBoostDb * subWeight;
+    }
+
+    if (masterPeqOn) {
+      masterPeqBands.forEach((b) => {
+        if (Math.abs(b.gain) < 0.01) return;
+        const oct = Math.log2(freq / Math.max(10, b.freq));
+        if (b.type === "lowshelf") {
+          totalDb += b.gain / (1 + Math.pow(freq / Math.max(10, b.freq), 2));
+        } else if (b.type === "highshelf") {
+          totalDb += b.gain / (1 + Math.pow(Math.max(10, b.freq) / freq, 2));
+        } else {
+          totalDb += b.gain / (1 + Math.pow(oct * (b.q || 1) * 1.3, 2));
+        }
+      });
+    }
+
+    return clamp(totalDb, -eqRange, eqRange);
   }
 
   function drawEqAndRta() {
@@ -1637,6 +1694,22 @@
         }
       }
     }
+
+    // Gambar kurva respons EQ 32-band + Sub + Master PEQ
+    ctx.beginPath();
+    const steps = 160;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const freq = Math.pow(10, minLog + t * (maxLog - minLog));
+      const db = computeEqCurveDbAtFreq(freq);
+      const x = t * w;
+      const y = h / 2 - (db / eqRange) * (h * 0.4);
+      if (s === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = eqBypassed ? "rgba(156, 163, 175, 0.45)" : "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
 
   function syncAllUI() {
@@ -1975,8 +2048,8 @@
       st.highNode.connect(st.monoMerger, 0, 0);
       st.highNode.connect(st.monoMerger, 0, 1);
 
-      st.monoMerger.connect(finalMasterGainNode);
-      updateFinalMasterDsp();
+      // Masuk ke bus DSP utama agar ikut terbaca di meter IN, EQ, dan RTA
+      st.monoMerger.connect(micSumNode);
 
       st.active = true;
       updateMicPreampGain(ch);
@@ -2181,6 +2254,7 @@
     el("engineBtn").onclick = async () => {
       await ensureAudioEngine();
       updateFinalMasterDsp();
+      await updateOutputRouting();
     };
   }
 
@@ -2193,7 +2267,7 @@
 
   if (el("refreshDevicesBtn")) {
     el("refreshDevicesBtn").onclick = async () => {
-      await refreshAudioDevices();
+      await refreshAudioDevices(false);
       await populateMicDevices();
     };
   }
@@ -2213,8 +2287,13 @@
         testRunning = true;
         e.currentTarget.classList.add("active-amber");
       } else {
-        testOsc?.stop();
-        testOsc?.disconnect();
+        try {
+          testOsc?.stop();
+          testOsc?.disconnect();
+          testGain?.disconnect();
+        } catch (_) {}
+        testOsc = null;
+        testGain = null;
         testRunning = false;
         e.currentTarget.classList.remove("active-amber");
       }
@@ -2423,7 +2502,7 @@
   }
 
   navigator.mediaDevices?.addEventListener("devicechange", () => {
-    refreshAudioDevices();
+    refreshAudioDevices(false);
     populateMicDevices();
   });
 
@@ -2434,7 +2513,7 @@
     loadCustomPresetsDropdown();
     selectBand(15);
     drawEqAndRta();
-    refreshAudioDevices();
+    refreshAudioDevices(false);
     populateMicDevices();
     requestAnimationFrame(processMeterAndGate);
   }
