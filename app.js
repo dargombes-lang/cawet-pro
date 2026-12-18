@@ -15,6 +15,9 @@
 
   const FINAL_MASTER_MIN_DB = -60;
   const FINAL_MASTER_MAX_DB = 18;
+  const BAND_Q_MIN = 0.5;
+  const BAND_Q_MAX = 12.0;
+  const BAND_Q_DEFAULT = 4.32;
 
   const STORAGE_KEY = "bintoro_eq_presets_v1";
   const LEGACY_KEYS = [
@@ -123,7 +126,7 @@
       gain: 0,
       trimGain: 0,
       muted: false,
-      q: 4.32,
+      q: BAND_Q_DEFAULT,
     }));
 
   let bands = createDefaultBands();
@@ -212,7 +215,7 @@
         finished = true;
         let txt = input.value.trim().toLowerCase();
         txt = txt
-          .replace(/db|hz|ms|%|:/g, "")
+          .replace(/db|hz|ms|%|q:|:/g, "")
           .replace(/\s+/g, "")
           .replace(",", ".");
         let mult = 1;
@@ -440,6 +443,15 @@
     drawEqAndRta();
   }
 
+  function setBandBandwidthQ(idx, newQ) {
+    const clampedQ = clamp(Number(newQ.toFixed(2)), BAND_Q_MIN, BAND_Q_MAX);
+    bands[idx].q = clampedQ;
+    selectBand(idx);
+    applySingleBandDSP(idx);
+    syncSingleFaderUI(idx);
+    drawEqAndRta();
+  }
+
   function build32FaderUI() {
     const grid = el("eq32Grid");
     if (!grid) return;
@@ -499,7 +511,7 @@
 
       const gainWrap = document.createElement("div");
       gainWrap.className = "band-gain-wrap";
-      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Klik angka untuk ketik manual)`;
+      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Bandwidth / Q (Klik ganda reset ${BAND_Q_DEFAULT}, klik angka untuk ketik manual)`;
 
       const gainKnob = document.createElement("div");
       gainKnob.className = "band-gain-knob";
@@ -508,7 +520,7 @@
       const gainVal = document.createElement("span");
       gainVal.className = "band-gain-val editable-val";
       gainVal.id = `bandGainVal_${idx}`;
-      gainVal.textContent = "0.0";
+      gainVal.textContent = BAND_Q_DEFAULT.toFixed(2);
 
       const muteBtn = document.createElement("button");
       muteBtn.type = "button";
@@ -539,18 +551,12 @@
 
       bindRotaryKnob(
         `bandGainKnob_${idx}`,
-        () => bands[idx].trimGain || 0,
-        (v) => {
-          bands[idx].trimGain = v;
-          selectBand(idx);
-          syncSingleFaderUI(idx);
-          applySingleBandDSP(idx);
-          drawEqAndRta();
-        },
-        -12,
-        12,
-        0.1,
-        0
+        () => bands[idx].q ?? BAND_Q_DEFAULT,
+        (v) => setBandBandwidthQ(idx, v),
+        BAND_Q_MIN,
+        BAND_Q_MAX,
+        0.05,
+        BAND_Q_DEFAULT
       );
 
       makeValueEditable(
@@ -564,14 +570,8 @@
 
       makeValueEditable(
         `bandGainVal_${idx}`,
-        () => bands[idx].trimGain || 0,
-        (v) => {
-          bands[idx].trimGain = clamp(Number(v.toFixed(1)), -12, 12);
-          selectBand(idx);
-          syncSingleFaderUI(idx);
-          applySingleBandDSP(idx);
-          drawEqAndRta();
-        },
+        () => bands[idx].q ?? BAND_Q_DEFAULT,
+        (v) => setBandBandwidthQ(idx, v),
         { mini: true }
       );
 
@@ -581,7 +581,7 @@
 
   function syncSingleFaderUI(idx) {
     const g = bands[idx].gain;
-    const trim = bands[idx].trimGain || 0;
+    const qVal = clamp(bands[idx].q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
     const isMuted = Boolean(bands[idx].muted);
     const strip = el(`faderStrip_${idx}`);
     const readout = el(`gainVal_${idx}`);
@@ -603,12 +603,12 @@
       input.value = String(clamp(g, -eqRange, eqRange));
     }
     if (gainKnob) {
-      updateKnobAngle(`bandGainKnob_${idx}`, trim, -12, 12);
+      updateKnobAngle(`bandGainKnob_${idx}`, qVal, BAND_Q_MIN, BAND_Q_MAX);
     }
     if (gainVal && !gainVal.querySelector("input.inline-val-editor")) {
-      gainVal.textContent = (trim > 0 ? "+" : "") + trim.toFixed(1);
+      gainVal.textContent = `Q ${qVal.toFixed(2)}`;
       gainVal.style.color =
-        trim !== 0
+        Math.abs(qVal - BAND_Q_DEFAULT) > 0.02
           ? "var(--behringer-amber, #f59e0b)"
           : "var(--silkscreen, #9ca3af)";
     }
@@ -883,13 +883,9 @@
     makeValueEditable("lpfVal", () => lpfFreq, setLpf);
 
     const setSelectedQ = (v) => {
-      bands[selectedBand].q = clamp(Number(v.toFixed(2)), 0.7, 12.0);
-      if (el("qVal")) el("qVal").textContent = bands[selectedBand].q.toFixed(2);
-      updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
-      applySingleBandDSP(selectedBand);
-      drawEqAndRta();
+      setBandBandwidthQ(selectedBand, v);
     };
-    bindRotaryKnob("qKnob", () => bands[selectedBand].q, setSelectedQ, 0.7, 12.0, 0.05, 4.32);
+    bindRotaryKnob("qKnob", () => bands[selectedBand].q, setSelectedQ, 0.7, 12.0, 0.05, BAND_Q_DEFAULT);
     makeValueEditable("qVal", () => bands[selectedBand].q, setSelectedQ);
 
     const setFineTrim = (v) => {
@@ -1161,7 +1157,7 @@
     const now = audioCtx.currentTime;
     const band = bands[idx];
     const fineFactor = 1 + fineTrimPct / 100;
-    const totalBandGain = band.gain + (band.trimGain || 0);
+    const qVal = clamp(band.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
     const active = !eqBypassed && !band.muted;
 
     eqFilters[idx].frequency.setTargetAtTime(
@@ -1169,8 +1165,8 @@
       now,
       0.015
     );
-    eqFilters[idx].Q.setTargetAtTime(band.q, now, 0.015);
-    eqFilters[idx].gain.setTargetAtTime(active ? totalBandGain : 0, now, 0.015);
+    eqFilters[idx].Q.setTargetAtTime(qVal, now, 0.015);
+    eqFilters[idx].gain.setTargetAtTime(active ? band.gain : 0, now, 0.015);
   }
 
   function applyAllFiltersToDSP() {
@@ -1683,7 +1679,7 @@
           gain: b.gain ?? 0,
           trimGain: b.trimGain ?? 0,
           muted: Boolean(b.muted),
-          q: b.q ?? 4.32,
+          q: clamp(b.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX),
         }));
         hpfFreq = saved[name].hpf ?? 20;
         lpfFreq = saved[name].lpf ?? 20000;
