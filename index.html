@@ -262,6 +262,14 @@
       gap: 8px;
     }
 
+    /* PEMBATAS VERTIKAL DI KOTAK INPUT / MUSIC BUS TRIM */
+    .trim-divider {
+      width: 1px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
     /* KOTAK LOGO BESAR PRESISI + VARIASI LED INDIKATOR IRAMA AUDIO */
     .bintoro-hero-center {
       --beat-glow: 0;
@@ -396,7 +404,7 @@
       gap: 10px;
     }
 
-    /* FINAL MASTER OUT BAR DI JALUR PALING BELAKANG */
+    /* INFO BAR MASTER OUT DI JALUR PALING BELAKANG */
     .final-master-bar {
       margin-top: 10px;
       background: linear-gradient(180deg, #101216 0%, #191c23 100%);
@@ -430,13 +438,6 @@
       font-weight: 700;
       color: var(--silkscreen-dim);
       letter-spacing: 0.4px;
-    }
-
-    .final-master-controls {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
     }
 
     @media (max-width: 980px) {
@@ -1181,7 +1182,7 @@
 </head>
 <body>
 
-  <!-- UPPER 19-INCH RACK: KIRI (INPUT + 48kHz & TRIM) | TENGAH (LOGO NAIK KE ATAS) | KANAN (OUTPUT + POWER/DSP & PRESET) -->
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT + 48kHz & TRIM + MASTER OUT/MUTE) | TENGAH (LOGO NAIK KE ATAS) | KANAN (OUTPUT + POWER/DSP & PRESET) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1189,7 +1190,7 @@
     <div class="screw br"></div>
 
     <div class="hero-deck-grid">
-      <!-- KOLOM KIRI: INPUT ROUTING + 48.0 kHz + INPUT/OUTPUT TRIM -->
+      <!-- KOLOM KIRI: INPUT ROUTING + 48.0 kHz + INPUT/MUSIC BUS TRIM + MASTER OUT & MUTE -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
@@ -1219,22 +1220,36 @@
         </div>
 
         <div class="panel-bay">
-          <div class="bay-label"><span>Input / Music Bus Trim</span></div>
-          <div class="knob-row">
-            <div class="knob-unit">
+          <div class="bay-label">
+            <span>Input / Music Bus Trim</span>
+            <span style="color:var(--behringer-amber); font-size:8px;">+ MASTER OUT</span>
+          </div>
+          <div class="knob-row" style="gap: 6px;">
+            <div class="knob-unit" style="min-width: 52px;">
               <div class="knob-dial" id="preGainKnob">
                 <div class="knob-cap" id="preGainCap"></div>
               </div>
               <div class="knob-title">IN GAIN</div>
               <div class="knob-val editable-val" id="preGainVal" title="Klik untuk edit angka">0.0 dB</div>
             </div>
-            <div class="knob-unit">
+            <div class="knob-unit" style="min-width: 52px;">
               <div class="knob-dial" id="masterGainKnob">
                 <div class="knob-cap" id="masterGainCap"></div>
               </div>
               <div class="knob-title">MUSIC BUS</div>
               <div class="knob-val editable-val" id="masterGainVal" title="Klik untuk edit angka">0.0 dB</div>
             </div>
+
+            <div class="trim-divider"></div>
+
+            <div class="knob-unit" style="min-width: 58px;">
+              <div class="knob-dial" id="finalMasterKnob" title="Final Master Out (-24 dB s/d +18 dB, 0 dB di jam 12)">
+                <div class="knob-cap" id="finalMasterCap"></div>
+              </div>
+              <div class="knob-title" style="color:var(--behringer-amber);">MASTER OUT</div>
+              <div class="knob-val editable-val" id="finalMasterVal" title="Klik untuk edit angka">0.0 dB</div>
+            </div>
+            <button id="finalMasterMuteBtn" class="hw-btn" style="padding: 6px 8px; font-size: 8.5px; white-space: nowrap;"><span class="btn-led"></span>Master Mute</button>
           </div>
         </div>
       </div>
@@ -1260,20 +1275,20 @@
               <button id="engineBtn" class="power-switch" style="padding: 4px 9px; font-size: 9.5px;"><span class="jewel"></span>POWER / DSP</button>
             </div>
           </div>
-<!-- OUTPUT ROUTING (AUDIO OUT) -->
-<select id="outputSelect" style="margin-bottom: 6px;">
-  <option value="default">Default System Out (Speaker / Jack)</option>
-  <option value="headset-pc">Headset / Headphones (PC/Laptop - Default)</option>
-  <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
-  <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
-  <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
-  <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
-  <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
-  <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
-  <option value="analog-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
-  <option value="analog-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
-  <option value="realtek-digital">Realtek Digital Output (Realtek(R) Audio)</option>
-</select>
+          <!-- OUTPUT ROUTING (AUDIO OUT) -->
+          <select id="outputSelect" style="margin-bottom: 6px;">
+            <option value="default">Default System Out (Speaker / Jack)</option>
+            <option value="headset-pc">Headset / Headphones (PC/Laptop - Default)</option>
+            <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
+            <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
+            <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
+            <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
+            <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
+            <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
+            <option value="analog-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
+            <option value="analog-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
+            <option value="realtek-digital">Realtek Digital Output (Realtek(R) Audio)</option>
+          </select>
           <div style="display: flex; gap: 6px; align-items: center;">
             <select id="outChannelMode" style="flex: 1;">
               <option value="stereo">Stereo Out (L + R)</option>
@@ -1614,7 +1629,7 @@
     </div>
   </div>
 
-  <!-- RACK PALING BAWAH: DUAL MONO MIC PREAMP 1 & 2 + MASTER OUT UNTUK SEMUA DI JALUR BELAKANG -->
+  <!-- RACK PALING BAWAH: DUAL MONO MIC PREAMP 1 & 2 + INFO JALUR SUMMING -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1859,23 +1874,11 @@
       </div>
     </div>
 
-    <!-- MASTER OUT UNTUK SEMUA DI JALUR PALING BELAKANG (SUMMING MUSIC BUS + MIC 1 + MIC 2 -> AUDIO OUT) -->
+    <!-- INFO JALUR SUMMING (KONTROL MASTER OUT & MUTE SUDAH DIPINDAH KE ATAS) -->
     <div class="final-master-bar">
       <div class="final-master-info">
         <span class="title">MASTER OUT — FINAL SUMMING BUS (ALL CHANNELS)</span>
-        <span class="sub">Jalur Belakang Utama: Menggabungkan 32-Band EQ + Sub/Prametrix + Mic 1 + Mic 2 ke Audio Out</span>
-      </div>
-      <div class="final-master-controls">
-        <div class="knob-unit" style="flex-direction: row; gap: 10px; text-align: left;">
-          <div class="knob-dial" id="finalMasterKnob" title="Final Master Out (-24 dB s/d +18 dB, 0 dB di jam 12)">
-            <div class="knob-cap" id="finalMasterCap"></div>
-          </div>
-          <div>
-            <div class="knob-title" style="margin-top:0;">MASTER OUT</div>
-            <div class="knob-val editable-val" id="finalMasterVal" title="Klik untuk edit angka" style="font-size:11px;">0.0 dB</div>
-          </div>
-        </div>
-        <button id="finalMasterMuteBtn" class="hw-btn"><span class="btn-led"></span>Master Mute</button>
+        <span class="sub">Jalur Belakang Utama: Menggabungkan 32-Band EQ + Sub/Prametrix + Mic 1 + Mic 2 ke Audio Out (Kontrol di panel atas)</span>
       </div>
     </div>
   </div>
