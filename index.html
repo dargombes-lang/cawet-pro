@@ -404,42 +404,6 @@
       gap: 10px;
     }
 
-    /* INFO BAR MASTER OUT DI JALUR PALING BELAKANG */
-    .final-master-bar {
-      margin-top: 10px;
-      background: linear-gradient(180deg, #101216 0%, #191c23 100%);
-      border: 1px solid #d4af37;
-      border-radius: 5px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 12px rgba(212, 175, 55, 0.14);
-    }
-
-    .final-master-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .final-master-info .title {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: var(--behringer-amber);
-      text-transform: uppercase;
-    }
-
-    .final-master-info .sub {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--silkscreen-dim);
-      letter-spacing: 0.4px;
-    }
-
     @media (max-width: 980px) {
       .hero-deck-grid { grid-template-columns: 1fr; }
       .bintoro-hero-center {
@@ -581,7 +545,7 @@
       border-radius: 4px;
       padding: 6px 4px;
       display: flex;
-      flex-direction: column;
+      flex-direction: column-items;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
@@ -1629,7 +1593,7 @@
     </div>
   </div>
 
-  <!-- RACK PALING BAWAH: DUAL MONO MIC PREAMP 1 & 2 + INFO JALUR SUMMING -->
+  <!-- RACK PALING BAWAH: DUAL MONO MIC PREAMP 1 & 2 -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1871,14 +1835,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- INFO JALUR SUMMING (KONTROL MASTER OUT & MUTE SUDAH DIPINDAH KE ATAS) -->
-    <div class="final-master-bar">
-      <div class="final-master-info">
-        <span class="title">MASTER OUT — FINAL SUMMING BUS (ALL CHANNELS)</span>
-        <span class="sub">Jalur Belakang Utama: Menggabungkan 32-Band EQ + Sub/Prametrix + Mic 1 + Mic 2 ke Audio Out (Kontrol di panel atas)</span>
       </div>
     </div>
   </div>
